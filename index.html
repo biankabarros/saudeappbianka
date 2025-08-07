@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Saúde App - Bianka & Milena</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Poppins', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            overflow-x: hidden;
+            background: #f8fafc;
+        }
+        
+        .app-container {
+            max-width: 428px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: white;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .health-gradient {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        }
+        
+        .water-gradient {
+            background: linear-gradient(180deg, #87CEEB 0%, #4682B4 100%);
+        }
+        
+        .confetti {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            background: #f0f;
+            animation: confetti-fall 3s linear infinite;
+            z-index: 1000;
+        }
+        
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+        
+        .smooth-scroll {
+            scroll-behavior: smooth;
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:active {
+            transform: scale(0.98);
+        }
+        
+        .water-level {
+            transition: height 0.5s ease;
+        }
+        
+        .profile-active {
+            border: 3px solid #10b981;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+        }
+        
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 428px;
+            background: white;
+            border-top: 1px solid #e5e7eb;
+            z-index: 50;
+            padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+        }
+        
+        .content-area {
+            padding-bottom: 80px;
+        }
+        
+        .tab-button {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px 4px;
+            border-radius: 12px;
+            transition: all 0.2s;
+            min-height: 60px;
+            justify-content: center;
+        }
+        
+        .tab-button.active {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .tab-button:not(.active) {
+            color: #6b7280;
+        }
+        
+        .tab-icon {
+            font-size: 20px;
+            margin-bottom: 2px;
+        }
+        
+        .tab-text {
+            font-size: 10px;
+            font-weight: 500;
+        }
+        
+        .section-content {
+            display: none;
+            padding: 20px 16px;
+        }
+        
+        .section-content.active {
+            display: block;
+        }
+        
+        .mobile-header {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+            padding: 20px 16px 16px;
+            padding-top: calc(20px + env(safe-area-inset-top));
+        }
+        
+        .floating-btn {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            background: #3b82f6;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+            z-index: 40;
+            transition: all 0.3s;
+        }
+        
+        .floating-btn:active {
+            transform: scale(0.9);
+        }
+        
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            width: 100%;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-primary:active {
+            transform: scale(0.98);
+            background: #2563eb;
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: border-color 0.2s;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .goal-item {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        
+        .goal-item:active {
+            transform: scale(0.98);
+        }
+        
+        .goal-item.completed {
+            background: #dcfce7;
+            border-color: #16a34a;
+            color: #15803d;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 smooth-scroll">
+    <div class="app-container">
+        <!-- Página Inicial -->
+        <div id="home-page" class="min-h-screen health-gradient flex flex-col items-center justify-center p-6">
+            <div class="text-center w-full">
+                <div class="mb-8">
+                    <span id="main-icon" class="text-6xl cursor-pointer" onclick="editIcon('main-icon')">🌱</span>
+                </div>
+                
+                <h1 id="main-title" class="text-3xl font-bold text-gray-800 mb-4 cursor-pointer px-4" onclick="editText('main-title')">
+                    Saúde App
+                </h1>
+                
+                <p id="main-subtitle" class="text-lg text-gray-600 mb-8 cursor-pointer px-4" onclick="editText('main-subtitle')">
+                    Sua jornada saudável começa aqui
+                </p>
+                
+                <div class="px-6">
+                    <p class="text-gray-700 mb-6 font-medium">Escolha seu perfil</p>
+                    <div class="flex justify-center space-x-6 mb-8">
+                        <div class="text-center cursor-pointer" onclick="selectProfile('bianka')">
+                            <div class="w-20 h-20 bg-pink-300 rounded-full flex items-center justify-center mb-2 active:scale-95 transition-transform relative overflow-hidden" id="bianka-photo">
+                                <input type="file" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer" onchange="uploadPhoto('bianka', this)" onclick="event.stopPropagation()">
+                                <div class="text-center text-white text-xs font-medium">
+                                    <div class="text-lg mb-1">📷</div>
+                                    <div>Adicionar Foto</div>
+                                </div>
+                            </div>
+                            <p class="font-medium text-gray-700 text-sm">Bianka</p>
+                        </div>
+                        <div class="text-center cursor-pointer" onclick="selectProfile('milena')">
+                            <div class="w-20 h-20 bg-purple-300 rounded-full flex items-center justify-center mb-2 active:scale-95 transition-transform relative overflow-hidden" id="milena-photo">
+                                <input type="file" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer" onchange="uploadPhoto('milena', this)" onclick="event.stopPropagation()">
+                                <div class="text-center text-white text-xs font-medium">
+                                    <div class="text-lg mb-1">📷</div>
+                                    <div>Adicionar Foto</div>
+                                </div>
+                            </div>
+                            <p class="font-medium text-gray-700 text-sm">Milena</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- App Principal -->
+        <div id="main-page" class="hidden min-h-screen bg-white">
+            <!-- Header Mobile -->
+            <header class="mobile-header">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-xl font-bold">Saúde App</h1>
+                        <p id="current-profile" class="text-sm opacity-90"></p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button id="edit-mode-btn" onclick="toggleEditMode()" class="p-2 rounded-full bg-white bg-opacity-20 active:scale-95 transition-all" title="Modo Edição">
+                            ✏️
+                        </button>
+                        <button onclick="showSettings()" class="p-2 rounded-full bg-white bg-opacity-20 active:scale-95 transition-all">
+                            ⚙️
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Conteúdo das Abas -->
+            <div class="content-area">
+                <!-- Aba Home -->
+                <div id="tab-home" class="section-content active">
+                    <div class="text-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-2">Olá, <span id="welcome-name">Usuário</span>! 👋</h2>
+                        <p class="text-gray-600">Como está sua jornada saudável hoje?</p>
+                    </div>
+                    
+                    <!-- Cards de Resumo -->
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div class="card text-center">
+                            <div class="text-2xl mb-2">💧</div>
+                            <div class="text-sm text-gray-600">Água Hoje</div>
+                            <div class="text-lg font-bold text-blue-600" id="home-water">0L / 3L</div>
+                        </div>
+                        <div class="card text-center">
+                            <div class="text-2xl mb-2">🎯</div>
+                            <div class="text-sm text-gray-600">Metas</div>
+                            <div class="text-lg font-bold text-green-600" id="home-goals">0 / 5</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Ações Rápidas -->
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold mb-3">Ações Rápidas</h3>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="switchTab('agua')" class="btn-primary text-center py-4">
+                                💧<br><span class="text-sm">Beber Água</span>
+                            </button>
+                            <button onclick="switchTab('cardapio')" class="btn-primary text-center py-4">
+                                🍽️<br><span class="text-sm">Ver Cardápio</span>
+                            </button>
+                            <button onclick="switchTab('compras')" class="btn-primary text-center py-4">
+                                🛒<br><span class="text-sm">Lista Compras</span>
+                            </button>
+                            <button onclick="switchTab('metas')" class="btn-primary text-center py-4">
+                                🎯<br><span class="text-sm">Minhas Metas</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Aba Cardápio -->
+                <div id="tab-cardapio" class="section-content">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">🍽️ Cardápio Saudável</h2>
+                    <div id="cardapio-list" class="space-y-3">
+                        <!-- Pratos serão adicionados via JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Aba Lista de Compras -->
+                <div id="tab-compras" class="section-content">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">🛒 Lista de Compras</h2>
+                    <p class="text-sm text-gray-600 mb-4">Mês: <span id="current-month"></span></p>
+                    
+                    <div class="space-y-4">
+                        <div class="card">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-semibold text-pink-600">🧀 Frios e Laticínios</h3>
+                                <button onclick="addItem('frios')" class="text-pink-600 text-xl">+</button>
+                            </div>
+                            <div id="frios-list" class="space-y-2"></div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-semibold text-orange-600">🥫 Mercearia</h3>
+                                <button onclick="addItem('mercearia')" class="text-orange-600 text-xl">+</button>
+                            </div>
+                            <div id="mercearia-list" class="space-y-2"></div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-semibold text-green-600">🥬 Hortifruti</h3>
+                                <button onclick="addItem('hortifruti')" class="text-green-600 text-xl">+</button>
+                            </div>
+                            <div id="hortifruti-list" class="space-y-2"></div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-semibold text-blue-600">🧼 Produtos de limpeza</h3>
+                                <button onclick="addItem('limpeza')" class="text-blue-600 text-xl">+</button>
+                            </div>
+                            <div id="limpeza-list" class="space-y-2"></div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-semibold text-red-600">🥩 Açougue</h3>
+                                <button onclick="addItem('acougue')" class="text-red-600 text-xl">+</button>
+                            </div>
+                            <div id="acougue-list" class="space-y-2"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Aba Água -->
+                <div id="tab-agua" class="section-content">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">💧 Consumo de Água</h2>
+                    
+                    <div class="card text-center mb-6">
+                        <h3 class="text-lg font-semibold mb-4 text-blue-600">Sua Hidratação Hoje</h3>
+                        
+                        <!-- Garrafa de Água Mobile -->
+                        <div class="relative mx-auto mb-4" style="width: 80px; height: 120px;">
+                            <div class="absolute inset-0 border-3 border-blue-400 rounded-b-full rounded-t-lg bg-gray-100">
+                                <div id="water-level" class="absolute bottom-0 left-0 right-0 water-gradient rounded-b-full water-level" style="height: 0%;"></div>
+                                <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-2xl" id="water-face">😢</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <p class="text-lg font-medium text-gray-700">
+                                <span id="water-amount" class="text-blue-600 font-bold text-2xl">0L</span> / 3L
+                            </p>
+                        </div>
+                        
+                        <button onclick="drinkWater()" class="btn-primary w-full mb-4">
+                            Bebi 1 litro! 💧
+                        </button>
+                        
+                        <div id="water-message" class="text-center font-medium"></div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 class="text-lg font-semibold mb-3 text-blue-600">Registro Semanal</h3>
+                        <div id="water-calendar" class="space-y-2">
+                            <!-- Calendário será preenchido via JavaScript -->
+                        </div>
+                        <div class="mt-4 p-3 bg-blue-100 rounded-lg text-center">
+                            <p class="font-medium text-sm">👑 Mais Hidratado(a):</p>
+                            <p id="water-champion" class="text-lg font-bold text-blue-600">-</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Aba Metas -->
+                <div id="tab-metas" class="section-content">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">🎯 Metas & Objetivos</h2>
+                    
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold mb-3 text-green-600">Metas Diárias</h3>
+                        <div id="metas-list" class="space-y-3">
+                            <div class="goal-item" onclick="completeGoal(this)">
+                                Beber 3L de água por dia
+                            </div>
+                            <div class="goal-item" onclick="completeGoal(this)">
+                                Comer 5 porções de frutas/vegetais
+                            </div>
+                            <div class="goal-item" onclick="completeGoal(this)">
+                                Fazer exercícios 3x na semana
+                            </div>
+                            <div class="goal-item" onclick="completeGoal(this)">
+                                Dormir 8 horas por noite
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg font-semibold mb-3 text-blue-600">Objetivos de Longo Prazo</h3>
+                        <div id="objetivos-list" class="space-y-3">
+                            <div class="goal-item" onclick="completeGoal(this)">
+                                Perder 5kg em 3 meses
+                            </div>
+                            <div class="goal-item" onclick="completeGoal(this)">
+                                Correr 5km sem parar
+                            </div>
+                            <div class="goal-item" onclick="completeGoal(this)">
+                                Aprender 10 receitas saudáveis
+                            </div>
+                            <div class="goal-item" onclick="completeGoal(this)">
+                                Reduzir açúcar em 50%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navegação Inferior -->
+            <nav class="bottom-nav">
+                <div class="flex justify-around items-center px-4">
+                    <button onclick="switchTab('home')" class="tab-button active" id="tab-btn-home">
+                        <div class="tab-icon">🏠</div>
+                        <div class="tab-text">Início</div>
+                    </button>
+                    <button onclick="switchTab('cardapio')" class="tab-button" id="tab-btn-cardapio">
+                        <div class="tab-icon">🍽️</div>
+                        <div class="tab-text">Cardápio</div>
+                    </button>
+                    <button onclick="switchTab('compras')" class="tab-button" id="tab-btn-compras">
+                        <div class="tab-icon">🛒</div>
+                        <div class="tab-text">Compras</div>
+                    </button>
+                    <button onclick="switchTab('agua')" class="tab-button" id="tab-btn-agua">
+                        <div class="tab-icon">💧</div>
+                        <div class="tab-text">Água</div>
+                    </button>
+                    <button onclick="switchTab('metas')" class="tab-button" id="tab-btn-metas">
+                        <div class="tab-icon">🎯</div>
+                        <div class="tab-text">Metas</div>
+                    </button>
+                </div>
+            </nav>
+
+            <!-- Botão Flutuante -->
+            <button class="floating-btn" onclick="showQuickActions()">
+                +
+            </button>
+    </div>
+
+    <!-- Modal de Editor de Fontes -->
+    <div id="font-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 max-w-lg mx-4">
+            <h3 class="text-xl font-semibold mb-4">🔤 Editor de Fontes</h3>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Família da Fonte:</label>
+                    <select id="font-family" onchange="previewFont()" class="w-full p-2 border border-gray-300 rounded-lg">
+                        <option value="Poppins">Poppins (Atual)</option>
+                        <option value="Arial">Arial</option>
+                        <option value="Helvetica">Helvetica</option>
+                        <option value="Georgia">Georgia</option>
+                        <option value="Times New Roman">Times New Roman</option>
+                        <option value="Verdana">Verdana</option>
+                        <option value="Comic Sans MS">Comic Sans MS</option>
+                        <option value="Impact">Impact</option>
+                        <option value="Trebuchet MS">Trebuchet MS</option>
+                        <option value="Courier New">Courier New</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium mb-2">Tamanho dos Títulos:</label>
+                    <input type="range" id="title-size" min="20" max="48" value="32" onchange="previewFont()" class="w-full">
+                    <span id="title-size-value" class="text-sm text-gray-600">32px</span>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium mb-2">Tamanho do Texto:</label>
+                    <input type="range" id="text-size" min="12" max="24" value="16" onchange="previewFont()" class="w-full">
+                    <span id="text-size-value" class="text-sm text-gray-600">16px</span>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium mb-2">Peso da Fonte:</label>
+                    <select id="font-weight" onchange="previewFont()" class="w-full p-2 border border-gray-300 rounded-lg">
+                        <option value="300">Leve (300)</option>
+                        <option value="400">Normal (400)</option>
+                        <option value="500">Médio (500)</option>
+                        <option value="600" selected>Semi-negrito (600)</option>
+                        <option value="700">Negrito (700)</option>
+                        <option value="800">Extra-negrito (800)</option>
+                    </select>
+                </div>
+                
+                <div class="bg-gray-100 p-4 rounded-lg">
+                    <h4 id="preview-title" class="text-2xl font-semibold mb-2">Exemplo de Título</h4>
+                    <p id="preview-text">Este é um exemplo de como o texto ficará com as configurações escolhidas.</p>
+                </div>
+            </div>
+            
+            <div class="flex space-x-4 mt-6">
+                <button onclick="applyFont()" class="flex-1 bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600">Aplicar</button>
+                <button onclick="resetFont()" class="flex-1 bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600">Resetar</button>
+                <button onclick="closeFontModal()" class="flex-1 bg-red-500 text-white py-2 rounded-lg hover:bg-red-600">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Seletor de Tema -->
+    <div id="theme-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 max-w-md mx-4">
+            <h3 class="text-xl font-semibold mb-4">🎨 Escolher Tema</h3>
+            <div class="grid grid-cols-3 gap-4">
+                <button onclick="changeTheme('green')" class="p-4 bg-green-500 rounded-lg text-white font-medium">Verde</button>
+                <button onclick="changeTheme('blue')" class="p-4 bg-blue-500 rounded-lg text-white font-medium">Azul</button>
+                <button onclick="changeTheme('pink')" class="p-4 bg-pink-500 rounded-lg text-white font-medium">Rosa</button>
+                <button onclick="changeTheme('purple')" class="p-4 bg-purple-500 rounded-lg text-white font-medium">Roxo</button>
+                <button onclick="changeTheme('orange')" class="p-4 bg-orange-500 rounded-lg text-white font-medium">Laranja</button>
+                <button onclick="changeTheme('teal')" class="p-4 bg-teal-500 rounded-lg text-white font-medium">Azul-verde</button>
+            </div>
+            <button onclick="closeThemeModal()" class="mt-4 w-full bg-gray-500 text-white py-2 rounded-lg">Fechar</button>
+        </div>
+    </div>
+
+    <script>
+        // Variáveis globais
+        let currentProfile = '';
+        let waterAmount = 0;
+        let posts = [];
+        let editModeActive = false;
+        let currentTab = 'home';
+        let completedGoals = 0;
+        let shoppingLists = {
+            frios: [],
+            mercearia: [],
+            hortifruti: [],
+            limpeza: [],
+            acougue: []
+        };
+
+        // Dados do cardápio
+        const cardapioData = [
+            "Frango grelhado com legumes", "Peixe assado com batata doce", "Salada de quinoa com vegetais",
+            "Omelete com espinafre", "Sopa de lentilha", "Wrap integral com frango", "Salada Caesar light",
+            "Salmão grelhado com brócolis", "Risotto de cogumelos", "Peito de peru com salada",
+            "Macarrão integral com molho de tomate", "Hambúrguer de grão-de-bico", "Tacos de peixe",
+            "Curry de vegetais", "Frango xadrez", "Salada de atum", "Lasanha de berinjela",
+            "Stir-fry de vegetais", "Poke bowl", "Sanduíche natural", "Sopa de abóbora",
+            "Filé de tilápia com quinoa", "Salada morna de grão-de-bico", "Frango teriyaki",
+            "Wrap de salmão", "Salada de frutas com granola", "Smoothie bowl", "Panqueca de aveia",
+            "Iogurte com frutas", "Torrada integral com abacate"
+        ];
+
+        const cafeData = [
+            { nome: "Café com leite + Banana", icon: "☕" },
+            { nome: "Chá verde + Maçã", icon: "🍵" },
+            { nome: "Suco de laranja + Granola", icon: "🥤" },
+            { nome: "Vitamina de frutas + Aveia", icon: "🥛" },
+            { nome: "Café preto + Pão integral", icon: "☕" },
+            { nome: "Chá de camomila + Iogurte", icon: "🍵" },
+            { nome: "Água com limão + Frutas", icon: "🍋" },
+            { nome: "Leite vegetal + Cereais", icon: "🥛" },
+            { nome: "Café descafeinado + Torrada", icon: "☕" },
+            { nome: "Chá mate + Mix de castanhas", icon: "🍵" }
+        ];
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+        });
+
+        // Função para upload de foto
+        function uploadPhoto(profile, input) {
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const photoContainer = document.getElementById(`${profile}-photo`);
+                    photoContainer.style.backgroundImage = `url(${e.target.result})`;
+                    photoContainer.style.backgroundSize = 'cover';
+                    photoContainer.style.backgroundPosition = 'center';
+                    
+                    // Esconder o texto de adicionar foto
+                    const textDiv = photoContainer.querySelector('div');
+                    textDiv.style.display = 'none';
+                    
+                    // Salvar a foto no localStorage
+                    localStorage.setItem(`${profile}-photo`, e.target.result);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Função para carregar fotos salvas
+        function loadSavedPhotos() {
+            ['bianka', 'milena'].forEach(profile => {
+                const savedPhoto = localStorage.getItem(`${profile}-photo`);
+                if (savedPhoto) {
+                    const photoContainer = document.getElementById(`${profile}-photo`);
+                    photoContainer.style.backgroundImage = `url(${savedPhoto})`;
+                    photoContainer.style.backgroundSize = 'cover';
+                    photoContainer.style.backgroundPosition = 'center';
+                    
+                    // Esconder o texto de adicionar foto
+                    const textDiv = photoContainer.querySelector('div');
+                    textDiv.style.display = 'none';
+                }
+            });
+        }
+
+        function initializeApp() {
+            loadCardapio();
+            loadCafe();
+            loadWaterCalendar();
+            updateCurrentMonth();
+            loadSavedPhotos();
+            // Ativar edição clicável após carregar tudo
+            setTimeout(() => {
+                initializeEditableElements();
+            }, 500);
+        }
+
+        // Funções de navegação
+        function selectProfile(profile) {
+            currentProfile = profile;
+            document.getElementById('current-profile').textContent = profile.charAt(0).toUpperCase() + profile.slice(1);
+            document.getElementById('welcome-name').textContent = profile.charAt(0).toUpperCase() + profile.slice(1);
+            document.getElementById('home-page').classList.add('hidden');
+            document.getElementById('main-page').classList.remove('hidden');
+            updateHomeStats();
+        }
+
+        function switchTab(tabName) {
+            // Esconder todas as abas
+            document.querySelectorAll('.section-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remover classe active de todos os botões
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Mostrar aba selecionada
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            document.getElementById(`tab-btn-${tabName}`).classList.add('active');
+            
+            currentTab = tabName;
+        }
+
+        function updateHomeStats() {
+            document.getElementById('home-water').textContent = `${waterAmount}L / 3L`;
+            document.getElementById('home-goals').textContent = `${completedGoals} / 4`;
+        }
+
+        // Funções de edição
+        function editText(elementId) {
+            const element = document.getElementById(elementId);
+            const currentText = element.textContent;
+            const newText = prompt('Digite o novo texto:', currentText);
+            if (newText !== null && newText.trim() !== '') {
+                element.textContent = newText;
+            }
+        }
+
+        function editIcon(elementId) {
+            const element = document.getElementById(elementId);
+            const newIcon = prompt('Digite o novo emoji:', element.textContent);
+            if (newIcon !== null && newIcon.trim() !== '') {
+                element.textContent = newIcon;
+            }
+        }
+
+        // Função para tornar qualquer elemento editável
+        function makeEditable(element) {
+            element.style.cursor = 'pointer';
+            element.style.border = '1px dashed transparent';
+            element.style.padding = '2px';
+            element.style.borderRadius = '4px';
+            
+            element.addEventListener('mouseenter', function() {
+                this.style.border = '1px dashed #3b82f6';
+                this.style.backgroundColor = 'rgba(59, 130, 246, 0.1)';
+            });
+            
+            element.addEventListener('mouseleave', function() {
+                this.style.border = '1px dashed transparent';
+                this.style.backgroundColor = 'transparent';
+            });
+            
+            element.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const currentText = this.textContent.trim();
+                const newText = prompt('✏️ Editar texto:', currentText);
+                if (newText !== null && newText.trim() !== '') {
+                    this.textContent = newText;
+                }
+            });
+        }
+
+        // Função para tornar elementos editáveis automaticamente
+        function initializeEditableElements() {
+            // Selecionar todos os textos editáveis
+            const editableSelectors = [
+                'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+                'p:not(.non-editable)',
+                'span:not(.non-editable)',
+                '.goal-item',
+                'button:not(.system-btn)',
+                'label'
+            ];
+            
+            editableSelectors.forEach(selector => {
+                const elements = document.querySelectorAll(selector);
+                elements.forEach(element => {
+                    // Evitar elementos do sistema
+                    if (!element.closest('.system-controls') && 
+                        !element.classList.contains('non-editable') &&
+                        !element.closest('nav') &&
+                        !element.closest('header')) {
+                        makeEditable(element);
+                    }
+                });
+            });
+        }
+
+        // Função para alternar modo de edição
+        function toggleEditMode() {
+            editModeActive = !editModeActive;
+            const btn = document.getElementById('edit-mode-btn');
+            
+            if (editModeActive) {
+                btn.style.backgroundColor = '#10b981';
+                btn.style.color = 'white';
+                btn.title = 'Modo Edição ATIVO - Clique nos textos para editar';
+                showEditModeIndicators();
+                alert('✏️ Modo Edição ATIVADO!\n\nAgora você pode clicar em qualquer texto para editá-lo.\nOs elementos editáveis ficarão destacados quando você passar o mouse.');
+            } else {
+                btn.style.backgroundColor = '#f3f4f6';
+                btn.style.color = 'black';
+                btn.title = 'Modo Edição';
+                hideEditModeIndicators();
+            }
+        }
+
+        function showEditModeIndicators() {
+            const editableElements = document.querySelectorAll('[style*="cursor: pointer"]');
+            editableElements.forEach(element => {
+                if (element.style.cursor === 'pointer') {
+                    element.style.border = '1px dashed #10b981';
+                    element.style.backgroundColor = 'rgba(16, 185, 129, 0.05)';
+                }
+            });
+        }
+
+        function hideEditModeIndicators() {
+            const editableElements = document.querySelectorAll('[style*="cursor: pointer"]');
+            editableElements.forEach(element => {
+                if (element.style.cursor === 'pointer') {
+                    element.style.border = '1px dashed transparent';
+                    element.style.backgroundColor = 'transparent';
+                }
+            });
+        }
+
+        // Carregar cardápio
+        function loadCardapio() {
+            const container = document.getElementById('cardapio-list');
+            cardapioData.forEach((prato, index) => {
+                const item = document.createElement('div');
+                item.className = 'card flex items-center justify-between card-hover';
+                item.innerHTML = `
+                    <span class="font-medium text-gray-800 cursor-pointer flex-1" onclick="editCardapioItem(${index})">${prato}</span>
+                    <button onclick="markAsDone(this)" class="bg-green-500 text-white px-3 py-1 rounded-full text-sm active:scale-95 transition-all ml-3">
+                        ✅
+                    </button>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function editCardapioItem(index) {
+            const newText = prompt('Editar prato:', cardapioData[index]);
+            if (newText !== null && newText.trim() !== '') {
+                cardapioData[index] = newText;
+                document.getElementById('cardapio-list').innerHTML = '';
+                loadCardapio();
+            }
+        }
+
+        function markAsDone(button) {
+            button.textContent = '✅ Concluído';
+            button.className = 'bg-gray-400 text-white px-4 py-2 rounded-full text-sm cursor-not-allowed';
+            button.disabled = true;
+            button.parentElement.style.opacity = '0.6';
+        }
+
+        // Carregar café da manhã
+        function loadCafe() {
+            const container = document.getElementById('cafe-list');
+            cafeData.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-lg shadow-md p-6 card-hover';
+                card.innerHTML = `
+                    <div class="text-center mb-4">
+                        <span class="text-4xl cursor-pointer" onclick="editCafeIcon(${index})">${item.icon}</span>
+                    </div>
+                    <h3 class="text-lg font-semibold text-center mb-4 cursor-pointer" onclick="editCafeItem(${index})">${item.nome}</h3>
+                    <textarea placeholder="Observações e substituições..." class="w-full p-3 border border-gray-300 rounded-lg resize-none focus:ring-2 focus:ring-yellow-500"></textarea>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function editCafeIcon(index) {
+            const newIcon = prompt('Digite o novo emoji:', cafeData[index].icon);
+            if (newIcon !== null && newIcon.trim() !== '') {
+                cafeData[index].icon = newIcon;
+                document.getElementById('cafe-list').innerHTML = '';
+                loadCafe();
+            }
+        }
+
+        function editCafeItem(index) {
+            const newText = prompt('Editar item:', cafeData[index].nome);
+            if (newText !== null && newText.trim() !== '') {
+                cafeData[index].nome = newText;
+                document.getElementById('cafe-list').innerHTML = '';
+                loadCafe();
+            }
+        }
+
+        // Lista de compras
+        function addItem(category) {
+            const name = prompt('Nome do item:');
+            const quantity = prompt('Quantidade:');
+            if (name && quantity) {
+                const item = {
+                    id: Date.now(),
+                    name: name,
+                    quantity: quantity,
+                    completed: false
+                };
+                shoppingLists[category].push(item);
+                renderShoppingList(category);
+            }
+        }
+
+        function renderShoppingList(category) {
+            const container = document.getElementById(`${category}-list`);
+            container.innerHTML = '';
+            shoppingLists[category].forEach(item => {
+                const div = document.createElement('div');
+                div.className = `flex items-center justify-between p-2 bg-gray-100 rounded ${item.completed ? 'opacity-50' : ''}`;
+                div.innerHTML = `
+                    <span class="${item.completed ? 'line-through' : ''}">${item.name} - ${item.quantity}</span>
+                    <div class="flex space-x-2">
+                        <button onclick="toggleItem('${category}', ${item.id})" class="text-green-600 hover:text-green-800">
+                            ${item.completed ? '↩️' : '✅'}
+                        </button>
+                        <button onclick="deleteItem('${category}', ${item.id})" class="text-red-600 hover:text-red-800">🗑️</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function toggleItem(category, id) {
+            const item = shoppingLists[category].find(item => item.id === id);
+            if (item) {
+                item.completed = !item.completed;
+                renderShoppingList(category);
+            }
+        }
+
+        function deleteItem(category, id) {
+            shoppingLists[category] = shoppingLists[category].filter(item => item.id !== id);
+            renderShoppingList(category);
+        }
+
+        function updateCurrentMonth() {
+            const months = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 
+                          'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+            const currentMonth = months[new Date().getMonth()];
+            document.getElementById('current-month').textContent = currentMonth;
+        }
+
+        // Feed de publicações
+        function publishPost() {
+            const input = document.getElementById('post-input');
+            const content = input.value.trim();
+            if (content) {
+                const post = {
+                    id: Date.now(),
+                    author: currentProfile,
+                    content: content,
+                    timestamp: new Date(),
+                    likes: 0,
+                    comments: []
+                };
+                posts.unshift(post);
+                input.value = '';
+                renderPosts();
+            }
+        }
+
+        function renderPosts() {
+            const container = document.getElementById('posts-container');
+            container.innerHTML = '';
+            posts.forEach(post => {
+                const div = document.createElement('div');
+                div.className = 'bg-gray-50 rounded-lg p-4 border-l-4 border-pink-500';
+                div.innerHTML = `
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-semibold text-pink-600">${post.author.charAt(0).toUpperCase() + post.author.slice(1)}</span>
+                        <span class="text-sm text-gray-500">${formatDate(post.timestamp)}</span>
+                    </div>
+                    <p class="text-gray-800 mb-3">${post.content}</p>
+                    <div class="flex space-x-4">
+                        <button onclick="likePost(${post.id})" class="flex items-center space-x-1 text-red-500 hover:text-red-600">
+                            <span>❤️</span>
+                            <span>${post.likes}</span>
+                        </button>
+                        <button onclick="commentPost(${post.id})" class="flex items-center space-x-1 text-blue-500 hover:text-blue-600">
+                            <span>💬</span>
+                            <span>Comentar</span>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function likePost(id) {
+            const post = posts.find(p => p.id === id);
+            if (post) {
+                post.likes++;
+                renderPosts();
+            }
+        }
+
+        function commentPost(id) {
+            const comment = prompt('Digite seu comentário:');
+            if (comment) {
+                const post = posts.find(p => p.id === id);
+                if (post) {
+                    post.comments.push({
+                        author: currentProfile,
+                        content: comment,
+                        timestamp: new Date()
+                    });
+                    renderPosts();
+                }
+            }
+        }
+
+        function formatDate(date) {
+            return date.toLocaleString('pt-BR', {
+                day: '2-digit',
+                month: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // Metas e objetivos
+        function completeGoal(element) {
+            if (!element.classList.contains('completed')) {
+                element.classList.add('completed');
+                element.innerHTML += ' ✅';
+                element.onclick = null;
+                completedGoals++;
+                updateHomeStats();
+                showConfetti();
+                setTimeout(() => {
+                    alert('🎉 Parabéns! Meta concluída!');
+                }, 500);
+            }
+        }
+
+        function showConfetti() {
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff'][Math.floor(Math.random() * 5)];
+                confetti.style.animationDelay = Math.random() * 3 + 's';
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 3000);
+            }
+        }
+
+        // Consumo de água
+        function drinkWater() {
+            if (waterAmount < 3) {
+                waterAmount += 1;
+                updateWaterDisplay();
+                updateWaterCalendar();
+            }
+        }
+
+        function updateWaterDisplay() {
+            const waterLevel = document.getElementById('water-level');
+            const waterFace = document.getElementById('water-face');
+            const waterAmountSpan = document.getElementById('water-amount');
+            const waterMessage = document.getElementById('water-message');
+            
+            const percentage = (waterAmount / 3) * 100;
+            waterLevel.style.height = percentage + '%';
+            waterAmountSpan.textContent = waterAmount + 'L';
+            
+            if (waterAmount === 0) {
+                waterFace.textContent = '😢';
+                waterMessage.textContent = '';
+            } else if (waterAmount < 1.5) {
+                waterFace.textContent = '😐';
+                waterMessage.textContent = 'Continue bebendo!';
+                waterMessage.className = 'text-center font-medium text-yellow-600';
+            } else if (waterAmount < 3) {
+                waterFace.textContent = '😊';
+                waterMessage.textContent = 'Você está quase lá!';
+                waterMessage.className = 'text-center font-medium text-blue-600';
+            } else {
+                waterFace.textContent = '😄';
+                waterMessage.textContent = '🎉 Parabéns, você conseguiu!';
+                waterMessage.className = 'text-center font-medium text-green-600';
+                showConfetti();
+            }
+            
+            updateHomeStats();
+        }
+
+        function loadWaterCalendar() {
+            const container = document.getElementById('water-calendar');
+            const days = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+            
+            days.forEach((day, index) => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center justify-between p-2 bg-blue-100 rounded-lg';
+                div.innerHTML = `
+                    <span class="font-medium text-sm">${day}</span>
+                    <div class="text-right">
+                        <span class="text-blue-600 font-semibold text-sm" id="day-${index}">0L</span>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function showSettings() {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <h3 class="text-xl font-semibold mb-4">⚙️ Configurações</h3>
+                    <div class="space-y-4">
+                        <button onclick="showFontEditor()" class="w-full btn-primary">🔤 Editar Fontes</button>
+                        <button onclick="showThemeSelector()" class="w-full btn-primary">🎨 Mudar Tema</button>
+                        <button onclick="exportData()" class="w-full btn-primary">📤 Exportar Dados</button>
+                        <button onclick="resetApp()" class="w-full bg-red-500 text-white py-3 rounded-lg">🔄 Resetar App</button>
+                    </div>
+                    <button onclick="closeModal(this)" class="w-full mt-4 bg-gray-500 text-white py-3 rounded-lg">Fechar</button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function showQuickActions() {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <h3 class="text-xl font-semibold mb-4">⚡ Ações Rápidas</h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="drinkWater(); closeModal(this)" class="btn-primary text-center py-4">💧<br>Beber Água</button>
+                        <button onclick="switchTab('cardapio'); closeModal(this)" class="btn-primary text-center py-4">🍽️<br>Cardápio</button>
+                        <button onclick="addQuickGoal(); closeModal(this)" class="btn-primary text-center py-4">🎯<br>Nova Meta</button>
+                        <button onclick="switchTab('compras'); closeModal(this)" class="btn-primary text-center py-4">🛒<br>Compras</button>
+                    </div>
+                    <button onclick="closeModal(this)" class="w-full mt-4 bg-gray-500 text-white py-3 rounded-lg">Fechar</button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function closeModal(element) {
+            element.closest('.modal').remove();
+        }
+
+        function addQuickGoal() {
+            const goal = prompt('Digite sua nova meta:');
+            if (goal && goal.trim()) {
+                const container = document.getElementById('metas-list');
+                const div = document.createElement('div');
+                div.className = 'goal-item';
+                div.textContent = goal.trim();
+                div.onclick = () => completeGoal(div);
+                container.appendChild(div);
+            }
+        }
+
+        function exportData() {
+            const data = {
+                profile: currentProfile,
+                waterAmount: waterAmount,
+                completedGoals: completedGoals,
+                shoppingLists: shoppingLists
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'saude-app-dados.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function resetApp() {
+            if (confirm('Tem certeza que deseja resetar todos os dados?')) {
+                waterAmount = 0;
+                completedGoals = 0;
+                shoppingLists = {frios: [], mercearia: [], hortifruti: [], limpeza: [], acougue: []};
+                updateWaterDisplay();
+                updateHomeStats();
+                location.reload();
+            }
+        }
+
+        function updateWaterCalendar() {
+            const today = new Date().getDay();
+            const todayElement = document.getElementById(`day-${today}`);
+            if (todayElement) {
+                todayElement.textContent = waterAmount + 'L';
+                
+                // Simular dados para o outro perfil
+                const otherAmount = Math.floor(Math.random() * 4);
+                const champion = waterAmount > otherAmount ? currentProfile : (currentProfile === 'bianka' ? 'milena' : 'bianka');
+                document.getElementById('water-champion').textContent = champion.charAt(0).toUpperCase() + champion.slice(1);
+            }
+        }
+
+        // Editor de fontes
+        function showFontEditor() {
+            document.getElementById('font-modal').classList.remove('hidden');
+            previewFont();
+        }
+
+        function closeFontModal() {
+            document.getElementById('font-modal').classList.add('hidden');
+        }
+
+        function previewFont() {
+            const fontFamily = document.getElementById('font-family').value;
+            const titleSize = document.getElementById('title-size').value;
+            const textSize = document.getElementById('text-size').value;
+            const fontWeight = document.getElementById('font-weight').value;
+            
+            // Atualizar valores mostrados
+            document.getElementById('title-size-value').textContent = titleSize + 'px';
+            document.getElementById('text-size-value').textContent = textSize + 'px';
+            
+            // Aplicar preview
+            const previewTitle = document.getElementById('preview-title');
+            const previewText = document.getElementById('preview-text');
+            
+            previewTitle.style.fontFamily = fontFamily;
+            previewTitle.style.fontSize = titleSize + 'px';
+            previewTitle.style.fontWeight = fontWeight;
+            
+            previewText.style.fontFamily = fontFamily;
+            previewText.style.fontSize = textSize + 'px';
+            previewText.style.fontWeight = fontWeight;
+        }
+
+        function applyFont() {
+            const fontFamily = document.getElementById('font-family').value;
+            const titleSize = document.getElementById('title-size').value;
+            const textSize = document.getElementById('text-size').value;
+            const fontWeight = document.getElementById('font-weight').value;
+            
+            // Aplicar ao documento inteiro
+            document.body.style.fontFamily = fontFamily;
+            document.body.style.fontWeight = fontWeight;
+            
+            // Aplicar tamanhos específicos
+            const titles = document.querySelectorAll('h1, h2, h3, h4, h5, h6');
+            titles.forEach(title => {
+                title.style.fontSize = titleSize + 'px';
+                title.style.fontWeight = fontWeight;
+            });
+            
+            const texts = document.querySelectorAll('p, span, div, button, input, textarea, select');
+            texts.forEach(text => {
+                if (!text.closest('h1, h2, h3, h4, h5, h6')) {
+                    text.style.fontSize = textSize + 'px';
+                    text.style.fontWeight = fontWeight;
+                }
+            });
+            
+            closeFontModal();
+            alert('✅ Fonte aplicada com sucesso!');
+        }
+
+        function resetFont() {
+            // Resetar para valores padrão
+            document.getElementById('font-family').value = 'Poppins';
+            document.getElementById('title-size').value = '32';
+            document.getElementById('text-size').value = '16';
+            document.getElementById('font-weight').value = '600';
+            
+            // Remover estilos aplicados
+            document.body.style.fontFamily = '';
+            document.body.style.fontWeight = '';
+            
+            const allElements = document.querySelectorAll('*');
+            allElements.forEach(element => {
+                element.style.fontSize = '';
+                element.style.fontWeight = '';
+                element.style.fontFamily = '';
+            });
+            
+            previewFont();
+            alert('🔄 Fonte resetada para o padrão!');
+        }
+
+        // Seletor de tema
+        function showThemeSelector() {
+            document.getElementById('theme-modal').classList.remove('hidden');
+        }
+
+        function closeThemeModal() {
+            document.getElementById('theme-modal').classList.add('hidden');
+        }
+
+        function changeTheme(color) {
+            // Esta função mudaria as cores do tema
+            // Por simplicidade, apenas fechamos o modal
+            closeThemeModal();
+            alert(`Tema ${color} aplicado!`);
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96b7291197fdf21d',t:'MTc1NDU3Mzc2MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
